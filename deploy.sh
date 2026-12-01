@@ -16,6 +16,7 @@ main() {
   as_app git pull --ff-only
   as_app npm ci --no-audit --no-fund
   as_app npm run build          # 失敗就停在這裡，不會重啟
+  sync                          # 寫入磁碟，避免剛部署完就斷電時檔案損毀
   systemctl restart "$SERVICE"
   sleep 5
   systemctl --no-pager --lines=15 status "$SERVICE"
