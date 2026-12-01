@@ -9,6 +9,7 @@ const REQUIRED_KEYS = [
     'DISCORD_TOKEN',
     'DISCORD_CLIENT_ID',
     'DATABASE_URL',
+    'OPENAI_API_KEY',
 ];
 function validateEnv() {
     const missing = [];

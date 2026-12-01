@@ -1,3 +1,4 @@
 node_modules/
 .env
-npm run build
+schema_dump.txt
+.DS_Store

@@ -1,5 +1,5 @@
 // src/index.ts
-import "dotenv/config";
+import "./config/validate"; // 必須是第一個 import：先檢查環境變數
 import {
   Client,
   Collection,
@@ -8,6 +8,16 @@ import {
   Interaction,
 } from "discord.js";
 import * as Interactive from "./features/interactive";
+
+// 沒接到的 rejection：記錄下來，不中斷服務
+process.on("unhandledRejection", (reason) => {
+  console.error("[unhandledRejection]", reason);
+});
+// 沒接到的例外：狀態已不可信，記錄後結束，交給 systemd 重啟
+process.on("uncaughtException", (err) => {
+  console.error("[uncaughtException]", err);
+  process.exit(1);
+});
 
 const client = new Client({
   intents: [
@@ -28,15 +38,19 @@ function safeLoadCommand(path: string) {
     if (cmd?.data?.name && typeof cmd.execute === "function") {
       client.commands!.set(cmd.data.name, cmd);
       console.log(`[cmd] loaded: ${cmd.data.name}`);
+    } else {
+      console.error(`[cmd] 格式不正確（缺 data.name 或 execute）：${path}`);
     }
-  } catch {}
+  } catch (err) {
+    console.error(`[cmd] 載入失敗：${path}`, err);
+  }
 }
 
 safeLoadCommand("./commands/ai");
 safeLoadCommand("./commands/goal");
 safeLoadCommand("./commands/txn");
-safeLoadCommand("./commands/ask");
 safeLoadCommand("./commands/notify");
+safeLoadCommand("./commands/ping");
 
 client.once("ready", async () => {
   console.log(`[ready] Logged in as ${client.user?.tag}`);
@@ -50,6 +64,8 @@ client.once("ready", async () => {
     console.error("❌ registerInteractiveQnA 沒有正確匯出，請檢查 src/features/interactive.ts");
   }
 });
+
+client.on("error", (err) => console.error("[client] error:", err));
 
 client.on("interactionCreate", async (interaction: Interaction) => {
   try {
@@ -74,9 +90,8 @@ client.on("interactionCreate", async (interaction: Interaction) => {
   }
 });
 
-const token = process.env.DISCORD_TOKEN;
-if (!token) {
-  console.error("❌ 缺少 DISCORD_TOKEN 環境變數");
+// token 無效或 Intent 沒開時 login 會 reject：記錄後結束，不要留下沒連線的行程
+client.login(process.env.DISCORD_TOKEN).catch((err) => {
+  console.error("[login] failed:", err);
   process.exit(1);
-}
-client.login(token);
+});

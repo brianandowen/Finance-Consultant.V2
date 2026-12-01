@@ -6,13 +6,15 @@ import 'dotenv/config';
 type RequiredEnvKeys =
 | 'DISCORD_TOKEN'
 | 'DISCORD_CLIENT_ID'
-| 'DATABASE_URL';
+| 'DATABASE_URL'
+| 'OPENAI_API_KEY';
 
 
 const REQUIRED_KEYS: RequiredEnvKeys[] = [
 'DISCORD_TOKEN',
 'DISCORD_CLIENT_ID',
 'DATABASE_URL',
+'OPENAI_API_KEY',
 ];
 
 

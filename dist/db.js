@@ -20,6 +20,10 @@ exports.pool = new pg_1.Pool({
     connectionString: process.env.DATABASE_URL,
     ssl: { rejectUnauthorized: false }, // Neon 需要 SSL；若你本地連 Docker，可視情況關閉
 });
+// Neon 會中斷閒置連線；沒有這個監聽，閒置 client 的錯誤會讓整個行程結束
+exports.pool.on("error", (err) => {
+    console.error("[db] idle client error:", err.message);
+});
 /**
  * 統一的 query helper（丟 SQL 與參數）
  * T = 單一 row 的型別，rows: T[]
